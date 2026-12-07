@@ -405,9 +405,11 @@ class QubitFlatfileExportTest extends TestCase
         $mockExporter->prepareRowFromResource();
 
         $rowProperty = $reflection->getProperty('row');
+        $row = $rowProperty->getValue($mockExporter);
 
         // The value set by setColumn() shouldn't be cleared or overwritten
-        $this->assertEquals([0 => 'A', 1 => 'preset-B', 2 => 'C'], $rowProperty->getValue($mockExporter));
+        $this->assertArrayHasKey(1, $row);
+        $this->assertEquals([0 => 'A', 1 => 'preset-B', 2 => 'C'], $row);
     }
 
     public function testPrepareRowFromResourceUnsetsHiddenColumnSetBySetColumn(): void
