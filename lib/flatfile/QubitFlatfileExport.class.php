@@ -337,11 +337,18 @@ class QubitFlatfileExport
     {
         // Cycle through columns to populate row array
         foreach ($this->columnNames as $index => $column) {
+            // Unset hidden elements columns
+            if (in_array($column, $this->nonVisibleElementsIncluded ?? [])) {
+                unset($this->row[$index]);
+
+                continue;
+            }
+
             $value = $this->row[$index];
 
-            // If row value hasn't been set to anything and element is not hidden,
+            // If row value hasn't been set to anything (e.g., via setColumn),
             // attempt to get resource property
-            if (null === $value && !in_array($column, $this->nonVisibleElementsIncluded ?? [])) {
+            if (null === $value) {
                 if (in_array($column, $this->standardColumns)) {
                     $value = $this->resource->{$column};
                 } elseif (($sourceColumn = array_search($column, $this->columnMap)) !== false) {
@@ -352,9 +359,6 @@ class QubitFlatfileExport
 
                 // Add column value (imploding if necessary)
                 $this->row[$index] = $this->content($value);
-            } else {
-                // Unset hidden elements columns
-                unset($this->row[$index]);
             }
         }
 

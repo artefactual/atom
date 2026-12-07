@@ -376,4 +376,77 @@ class QubitFlatfileExportTest extends TestCase
         $this->assertEquals(['A2', 'C2'], $rowData2);
         $this->assertEquals(['A3', 'C3'], $rowData3);
     }
+
+    public function testPrepareRowFromResourceKeepsValueSetBySetColumn(): void
+    {
+        $mockExporter = $this->createMockExporter(
+            outputPath: $this->vfs->url().'/output.csv',
+            columnNames: ['colA', 'colB', 'colC'],
+            hiddenColumns: [],
+        );
+
+        // Trigger the mocked configuration load, which sets columnNames and row
+        $mockExporter->loadResourceSpecificConfiguration(stdClass::class);
+
+        $mockResource = $this->createMockResource(properties: [
+            'colA' => 'A',
+            'colB' => 'B',
+            'colC' => 'C',
+        ]);
+
+        // Set the exporter's resource via reflection (exportResource normally does this)
+        $reflection = new ReflectionClass($mockExporter);
+        $resourceProperty = $reflection->getProperty('resource');
+        $resourceProperty->setValue($mockExporter, $mockResource);
+
+        // Simulate setColumn() being called before the row is prepared
+        $mockExporter->setColumn('colB', 'preset-B');
+
+        $mockExporter->prepareRowFromResource();
+
+        $rowProperty = $reflection->getProperty('row');
+        $row = $rowProperty->getValue($mockExporter);
+
+        // The value set by setColumn() shouldn't be cleared or overwritten
+        $this->assertArrayHasKey(1, $row);
+        $this->assertEquals([0 => 'A', 1 => 'preset-B', 2 => 'C'], $row);
+    }
+
+    public function testPrepareRowFromResourceUnsetsHiddenColumnSetBySetColumn(): void
+    {
+        // Hide colA
+        $mockExporter = $this->createMockExporter(
+            outputPath: $this->vfs->url().'/output.csv',
+            columnNames: ['colA', 'colB', 'colC'],
+            hiddenColumns: ['colA'],
+        );
+
+        $mockExporter->getHiddenVisibleElementCsvHeaders();
+
+        // Trigger the mocked configuration load, which sets columnNames and row
+        $mockExporter->loadResourceSpecificConfiguration(stdClass::class);
+
+        $mockResource = $this->createMockResource(properties: [
+            'colA' => 'A',
+            'colB' => 'B',
+            'colC' => 'C',
+        ]);
+
+        // Set the exporter's resource via reflection (exportResource normally does this)
+        $reflection = new ReflectionClass($mockExporter);
+        $resourceProperty = $reflection->getProperty('resource');
+        $resourceProperty->setValue($mockExporter, $mockResource);
+
+        // Simulate setColumn() being called on a hidden column before the row is prepared
+        $mockExporter->setColumn('colA', 'preset-A');
+
+        $mockExporter->prepareRowFromResource();
+
+        $rowProperty = $reflection->getProperty('row');
+        $row = $rowProperty->getValue($mockExporter);
+
+        // The hidden column should still be unset, without shifting other values
+        $this->assertArrayNotHasKey(0, $row);
+        $this->assertEquals([1 => 'B', 2 => 'C'], $row);
+    }
 }
