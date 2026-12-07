@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "css-loader": "^6.3.0",
-    "cypress": "^15.15.0",
+    "cypress": "^15.21.2",
     "cypress-file-upload": "^5.0.8",
     "cypress-wait-until": "^1.7.2",
     "expose-loader": "^3.0.0",
@@ -42,6 +42,6 @@
     "check-format": "prettier --check ."
   },
   "allowScripts": {
-    "cypress@15.15.0": true
+    "cypress@15.21.2": true
   }
 }
