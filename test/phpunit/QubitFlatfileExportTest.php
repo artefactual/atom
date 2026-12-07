@@ -405,7 +405,6 @@ class QubitFlatfileExportTest extends TestCase
         $mockExporter->prepareRowFromResource();
 
         $rowProperty = $reflection->getProperty('row');
-        $rowProperty->setAccessible(true);
 
         // The value set by setColumn() shouldn't be cleared or overwritten
         $this->assertEquals([0 => 'A', 1 => 'preset-B', 2 => 'C'], $rowProperty->getValue($mockExporter));
@@ -442,7 +441,6 @@ class QubitFlatfileExportTest extends TestCase
         $mockExporter->prepareRowFromResource();
 
         $rowProperty = $reflection->getProperty('row');
-        $rowProperty->setAccessible(true);
         $row = $rowProperty->getValue($mockExporter);
 
         // The hidden column should still be unset, without shifting other values
