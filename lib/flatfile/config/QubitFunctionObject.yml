@@ -1,0 +1,30 @@
+# All columns that can be either imported or exported
+columnNames:
+  - functionNumber
+  - authorizedFormOfName
+  - classification
+  - dates
+  - description
+  - history
+  - legislation
+  - institutionIdentifier
+  - revisionHistory
+  - rules
+  - sources
+  - culture
+
+direct:
+  - authorizedFormOfName
+  - classification
+  - dates
+  - description
+  - history
+  - legislation
+  - institutionIdentifier
+  - revisionHistory
+  - rules
+  - sources
+  - culture
+
+map:
+  id: functionNumber
