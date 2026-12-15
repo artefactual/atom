@@ -147,7 +147,10 @@ class PropelPDO extends PDO {
 				if ($this->isUncommitable) {
 					throw new PropelException('Cannot commit because a nested transaction was rolled back');
 				} else {
-					$return = parent::commit();
+					// MySQL ends the transaction by itself on DDL statements (implicit
+					// commit) and since PHP 8 PDO::commit() throws when there is no
+					// active transaction left, e.g. during upgrade-sql migrations
+					$return = $this->inTransaction() ? parent::commit() : true;
 				}
 			}
 			$this->decrementNestedTransactionCount();
@@ -167,7 +170,7 @@ class PropelPDO extends PDO {
 		$opcount = $this->getNestedTransactionCount();
 		if ($opcount > 0) {
 			if ($opcount === 1) { 
-				$return = parent::rollBack(); 
+				$return = $this->inTransaction() ? parent::rollBack() : true;
 			} else {
 				$this->isUncommitable = true;
 			}
@@ -188,7 +191,7 @@ class PropelPDO extends PDO {
 		if ($opcount > 0) {
 			// If we're in a transaction, always roll it back
 			// regardless of nesting level.
-			$return = parent::rollBack();
+			$return = $this->inTransaction() ? parent::rollBack() : true;
 			
 			// reset nested transaction count to 0 so that we don't
 			// try to commit (or rollback) the transaction outside this scope.
