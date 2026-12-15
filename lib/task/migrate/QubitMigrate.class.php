@@ -503,6 +503,10 @@ class QubitMigrate
 
         $connection->beginTransaction();
 
+        // Stay empty when the column has no index or foreign key
+        $keys = [];
+        $foreignKeys = [];
+
         try {
             $stmt = $connection->prepare('SHOW CREATE TABLE '.$table);
             $stmt->execute();
